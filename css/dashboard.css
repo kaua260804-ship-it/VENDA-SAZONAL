@@ -1,0 +1,87 @@
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.dd { position: relative; }
+.dd-btn {
+  min-width: 210px; padding: 11px 16px; text-align: left;
+  font-size: 15px; font-weight: 500; color: var(--ink);
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04);
+}
+.dd-btn:hover, .dd.open .dd-btn { border-color: var(--red); }
+.dd-panel {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 30;
+  min-width: 100%; max-height: 340px; overflow: auto;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(16,24,40,.16); padding: 8px;
+}
+.dd-panel[hidden] { display: none; }
+.dd-panel label {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 8px; white-space: nowrap; cursor: pointer;
+  font-size: 15px;
+}
+.dd-panel label:hover { background: var(--red-soft); }
+.dd-panel input { accent-color: var(--red); width: 17px; height: 17px; }
+.dd-actions { padding: 2px 4px 8px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.dd-actions button { border: 0; background: none; color: var(--red); font-weight: 600; padding: 6px; font-size: 14px; }
+
+/* KPI */
+.kpi-section-title { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.kpi-grid {
+  display: grid; gap: 16px; margin-bottom: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.kpi-card {
+  background: #fff; border: 1px solid var(--line);
+  border-top: 5px solid var(--red);
+  border-radius: var(--radius); padding: 20px 24px 22px;
+  box-shadow: var(--shadow);
+}
+.kpi-card h2 { margin: 0 0 16px; font-size: 16px; font-weight: 700; color: var(--muted); }
+.kpi-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.kpi-row .yr { font-size: 15px; font-weight: 600; color: var(--muted); }
+.kpi-row .val { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi-row.now .val { color: var(--ink); }
+.kpi-row.before .val { color: #8b919c; font-weight: 700; }
+.kpi-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; font-weight: 500; }
+.share-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; font-size: 16px; }
+.share-line b { font-size: clamp(22px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.02em; }
+.share-line .lbl { color: var(--muted); font-weight: 500; }
+.share-line.old b { color: #8b919c; font-weight: 700; }
+
+/* Selo de crescimento */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  font-weight: 700; font-size: 15px; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.badge.pos { color: var(--pos); background: var(--pos-bg); }
+.badge.neg { color: var(--neg); background: var(--neg-bg); }
+.badge.none { color: var(--muted); background: var(--bg); }
+
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-grid .kpi-card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
+  .kpi-card { padding: 16px 18px 18px; }
+  .filters { gap: 8px; }
+  .dd { flex: 1 1 100%; }
+  .dd-btn { width: 100%; }
+  .dd-panel { max-height: 260px; }
+}
+
+/* Busca */
+.search { position: relative; flex: 1 1 320px; min-width: 240px; max-width: 480px; }
+.search input {
+  width: 100%; padding: 11px 16px 11px 42px;
+  font: inherit; font-size: 15px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04);
+}
+.search input:hover, .search input:focus { border-color: var(--red); outline: none; }
+.search input:focus-visible { box-shadow: 0 0 0 3px rgba(200,16,46,.18); }
+.search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-52%); font-size: 20px; color: var(--muted); pointer-events: none; }
+@media (max-width: 700px) { .search { flex: 1 1 100%; max-width: none; } }

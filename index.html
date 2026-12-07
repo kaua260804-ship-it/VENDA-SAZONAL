@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Venda Sazonal 2025 x 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/table.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand"><span class="brand-ico">VS</span><span class="label">Venda Sazonal</span></div>
+    <nav>
+      <button class="nav-item active" data-view="products" title="Painel Gerencial">
+        <span class="ico">▦</span><span class="label">Painel Gerencial</span>
+      </button>
+      <button class="nav-item" data-view="stores" title="Painel por Loja">
+        <span class="ico">⌂</span><span class="label">Painel por Loja</span>
+      </button>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" aria-label="Expandir ou recolher menu">☰</button>
+      <h1 id="title">Painel Gerencial</h1>
+      <span id="status" class="status">Carregando dados…</span>
+    </header>
+
+    <section id="filters" class="filters" aria-label="Filtros"></section>
+    <section id="kpi"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 id="tableTitle">Vendas por produto</h2>
+        <button id="exportBtn" class="btn" type="button">Exportar CSV</button>
+      </div>
+      <div id="tableWrap" class="table-wrap"></div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
