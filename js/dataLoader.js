@@ -90,8 +90,10 @@ export async function loadData() {
   const p = readSheet(wb, 'PRD', 'COD CEST SGE');
   const pc = ['COD CEST SGE', 'COD ACOMP SGE', 'COD CEST C5', 'COD ACOMP C5'].map(c => pick(p.headers, [c]));
   const p_desc = pick(p.headers, ['DESCRICAO', 'PRODUTO', 'NOME', 'ITEM']) || p.headers.find(h => h && !pc.includes(h));
+  const p_tipo = pick(p.headers, ['TIPO']);   // <-- NOVO: lê a coluna TIPO da aba PRD
   const prd = p.rows.map(r => ({
     desc: String(r[p_desc] ?? '').trim(),
+    tipo: String(r[p_tipo] ?? '').trim(),     // <-- NOVO
     c25: [...codes(r[pc[0]]), ...codes(r[pc[1]])],
     c26: [...codes(r[pc[2]]), ...codes(r[pc[3]])]
   })).filter(x => x.desc && (x.c25.length || x.c26.length));

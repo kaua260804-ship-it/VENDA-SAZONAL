@@ -18,13 +18,11 @@ export function prepare(raw) {
   };
 
   products.forEach(p => {
-    // Define a categoria do produto para filtro
+    // Define o TIPO do produto (vem da coluna TIPO da aba PRD)
     const k = norm(p.desc);
     p.isCesta = p.special || k.includes('CESTA') || k.includes('KIT');
-    p.category = p.special ? 'Personalizadas'
-      : /\bKIT/.test(k) ? 'Kits'
-      : k.includes('CESTA') ? 'Cestas'
-      : 'Outros Produtos';
+    p.category = p.special ? 'Personalizadas' : (p.tipo || 'Sem tipo');
+    
     // Texto usado na busca: descrição + todos os códigos (2025 e 2026)
     p.hay = k + ' ' + [...p.c25, ...p.c26].join(' ');
 
@@ -50,7 +48,11 @@ export function prepare(raw) {
   const stores = [...new Set([...raw.vd25, ...raw.vd26].map(r => r.store).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-  return { products, vd25: raw.vd25, vd26: raw.vd26, options: { months, stores } };
+  // Lista dinâmica de tipos (vinda da coluna TIPO da aba PRD)
+  const types = [...new Set(products.map(p => p.category).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+  return { products, vd25: raw.vd25, vd26: raw.vd26, options: { months, stores, types } };
 }
 
 // Busca por descrição ou código; todos os termos digitados precisam aparecer
@@ -97,7 +99,8 @@ export function byProduct(d, f) {
         ...p, 
         q25: data25.q, v25: v25, 
         q26: data26.q, v26: v26, 
-        cres: cres(v25, v26) 
+        cres: cres(v25, v26),
+        cq: cres(data25.q, data26.q) // <-- ADICIONADO: Crescimento de Quantidade por produto
       };
     });
 }
@@ -126,14 +129,22 @@ export function byStore(d, f) {
   add(d.vd26, map26, 26);
   
   return [...m.values()]
-    .map(o => ({ ...o, cres: cres(o.v25, o.v26) }))
+    .map(o => ({ 
+      ...o, 
+      cres: cres(o.v25, o.v26),   // Crescimento de Faturamento
+      cq: cres(o.q25, o.q26)      // Crescimento de Quantidade
+    }))
     .sort((a, b) => a.store.localeCompare(b.store, 'pt-BR'));
 }
 
 export function totals(rows) {
   const t = k => rows.reduce((s, r) => s + r[k], 0);
   const o = { q25: t('q25'), v25: t('v25'), q26: t('q26'), v26: t('v26') };
-  return { ...o, cres: cres(o.v25, o.v26) };
+  return { 
+    ...o, 
+    cres: cres(o.v25, o.v26),
+    cq: cres(o.q25, o.q26) // Crescimento de Quantidade para a linha TOTAL
+  };
 }
 
 export function summary(rows) {

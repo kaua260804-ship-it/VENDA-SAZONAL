@@ -10,12 +10,17 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const sign = v => (v == null ? 'none' : v >= 0 ? 'pos' : 'neg');
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Selo de crescimento com seta (não depende só da cor)
+// Selo de crescimento com seta
 const badge = v => `<span class="badge ${sign(v)}">${v == null ? '—' : (v >= 0 ? '▲ ' : '▼ ') + pf.format(Math.abs(v)) + '%'}</span>`;
 
-// Faturamento e quantidade com a mesma fonte (ver table.css)
+// Faturamento e quantidade com a mesma fonte
 const money = (v, q) => `<div class="money-cell"><strong>${brl(v)}</strong><span>${int(q)} un.</span></div>`;
-const cresHtml = r => badge(r.cres);
+
+// Layout de duas linhas para o crescimento (Fat. em cima, Qtd embaixo)
+const cresCell = r => `<div class="money-cell">
+  ${badge(r.cres)}
+  <span style="display:flex; justify-content:flex-end; align-items:center; margin-top:2px;">${badge(r.cq)}</span>
+</div>`;
 
 export const productCols = [
   { label: 'Descrição', html: r => esc(r.desc) + (r.special ? '<span class="tag">personalizada</span>' : ''), csv: [['Descrição', r => r.desc]] },
@@ -26,14 +31,14 @@ export const productCols = [
   { label: 'Estoque', cls: 'num', html: r => (r.stock == null ? '—' : int(r.stock)), csv: [['Estoque', r => r.stock ?? '']] },
   { label: 'Total 2025', cls: 'num', html: r => money(r.v25, r.q25), csv: [['Qtd 2025', r => r.q25], ['Total 2025 (R$)', r => r.v25]] },
   { label: 'Total 2026', cls: 'num', html: r => money(r.v26, r.q26), csv: [['Qtd 2026', r => r.q26], ['Total 2026 (R$)', r => r.v26]] },
-  { label: 'Crescimento', cls: 'num', html: cresHtml, csv: [['CRES%', r => (r.cres == null ? '' : r.cres)]] }
+  { label: 'Crescimento', cls: 'num', html: cresCell, csv: [['CRES% Faturamento', r => (r.cres == null ? '' : r.cres)], ['CRES% Quantidade', r => (r.cq == null ? '' : r.cq)]] }
 ];
 
 export const storeCols = [
   { label: 'Loja / Empresa', html: r => esc(r.store), csv: [['Loja / Empresa', r => r.store]] },
   { label: 'Total 2025', cls: 'num', html: r => money(r.v25, r.q25), csv: [['Qtd 2025', r => r.q25], ['Total 2025 (R$)', r => r.v25]] },
   { label: 'Total 2026', cls: 'num', html: r => money(r.v26, r.q26), csv: [['Qtd 2026', r => r.q26], ['Total 2026 (R$)', r => r.v26]] },
-  { label: 'Crescimento', cls: 'num', html: cresHtml, csv: [['CRES%', r => (r.cres == null ? '' : r.cres)]] }
+  { label: 'Crescimento', cls: 'num', html: cresCell, csv: [['CRES% Faturamento', r => (r.cres == null ? '' : r.cres)], ['CRES% Quantidade', r => (r.cq == null ? '' : r.cq)]] }
 ];
 
 export function renderTable(wrap, cols, rows, total) {
@@ -58,8 +63,12 @@ export function renderKpi(root, s) {
     <div class="kpi-foot"><span>Variação 2026 x 2025</span>${badge(growth)}</div>
   </div>`;
 
-  root.innerHTML = `<h2 class="kpi-section-title">Cestas e kits / personalizadas</h2>
-  <div class="kpi-grid">
+  root.innerHTML = `
+  <div class="kpi-header">
+    <h2 class="kpi-section-title">Cestas e kits / personalizadas</h2>
+    <button id="toggleKpiBtn" class="btn-outline" aria-expanded="true">Recolher Resumo ▴</button>
+  </div>
+  <div id="kpiGrid" class="kpi-grid">
     ${compare('Quantidade vendida', s.q25, s.q26, s.cq, v => `${int(v)} un.`)}
     ${compare('Faturamento', s.v25, s.v26, s.cv, brl)}
     <div class="kpi-card">
@@ -69,15 +78,27 @@ export function renderKpi(root, s) {
       <div class="kpi-foot"><span>2025: Qtd ${share(s.share25.q)} · Fat. ${share(s.share25.v)}</span></div>
     </div>
   </div>`;
+
+  const toggleBtn = root.querySelector('#toggleKpiBtn');
+  const grid = root.querySelector('#kpiGrid');
+  toggleBtn.addEventListener('click', () => {
+    const isHidden = grid.style.display === 'none';
+    if (isHidden) {
+      grid.style.display = '';
+      toggleBtn.innerHTML = 'Recolher Resumo ▴';
+      toggleBtn.setAttribute('aria-expanded', 'true');
+    } else {
+      grid.style.display = 'none';
+      toggleBtn.innerHTML = 'Expandir Resumo ▾';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
 }
 
 export function renderFilters(root, opts, filters, onChange) {
   root.innerHTML = '';
   const boxes = [];
 
-  const cats = ['Cestas', 'Kits', 'Personalizadas', 'Outros Produtos'];
-
-  // Busca instantânea por descrição ou código
   const sbox = document.createElement('div');
   sbox.className = 'search';
   sbox.innerHTML = `<span class="search-ico" aria-hidden="true">⌕</span>
@@ -118,7 +139,7 @@ export function renderFilters(root, opts, filters, onChange) {
     root.appendChild(box);
   };
 
-  renderDD('Categoria', cats, filters.categories, x => x);
+  renderDD('Tipo', opts.types, filters.categories, x => x);
   renderDD('Mês', opts.months, filters.months, cap);
   renderDD('Loja / Empresa', opts.stores, filters.stores, x => x);
 
